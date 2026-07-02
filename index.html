@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>공식인증전용상품</title>
+    <style>
+        :root {
+            --primary-color: #005AAB; 
+            --secondary-color: #FF5E00; 
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --border-color: #ddd;
+        }
+        
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+        }
+
+        /* 탭 메뉴 스타일 (최상단) */
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            gap: 10px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        .tab-button {
+            flex: 1;
+            padding: 15px 24px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background-color: #f8f9fa;
+            color: #555;
+            border: 1px solid var(--border-color);
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .tab-button:hover:not(.active) {
+            background-color: #eef4fb;
+            color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 각 탭 내부 헤더/프로모션 카드 스타일 */
+        .promo-header {
+            margin-bottom: 20px;
+        }
+
+        .tag {
+            display: inline-block;
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            margin-right: 5px;
+        }
+        
+        .tag.golden {
+            background-color: #d1b815;
+        }
+
+        .hashtags {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-card {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--primary-color);
+            padding: 20px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-card h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .info-card ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .info-card ul li {
+            margin-bottom: 5px;
+        }
+
+        /* 추출일 텍스트 스타일 */
+        .extract-date {
+            font-size: 0.9rem;
+            color: #555;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        /* 테이블 스타일 */
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 600px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+        
+        .table-wrapper::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .table-wrapper::-webkit-scrollbar-thumb {
+            background: #bbb;
+            border-radius: 4px;
+        }
+        .table-wrapper::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #eef4fb;
+            color: var(--primary-color);
+            font-weight: 700;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 2px -1px rgba(0,0,0,0.1);
+        }
+
+        tr:hover {
+            background-color: #fdfdfd;
+        }
+
+        .price {
+            text-align: right;
+            font-weight: bold;
+            color: #111;
+        }
+
+        .airline-code {
+            background-color: #eee;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .seats-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .info-grid { grid-template-columns: 1fr; }
+            .tabs { flex-direction: column; border-bottom: none; gap: 5px; }
+            .tab-button { border-radius: 8px; border-bottom: 1px solid var(--border-color); }
+            
+            table, thead, tbody, th, td, tr { display: block; }
+            th { display: none; }
+            
+            tr {
+                margin-bottom: 15px;
+                border-bottom: 2px solid var(--primary-color);
+            }
+            
+            td {
+                text-align: right;
+                padding-left: 45%;
+                position: relative;
+                border-bottom: 1px dotted #eee;
+            }
+            
+            td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 15px;
+                width: 40%;
+                text-align: left;
+                font-weight: bold;
+                color: var(--primary-color);
+            }
+            
+            .price { text-align: right; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="tabs">
+        <button class="tab-button active" onclick="openTab('turkey')">튀르키예(터키) 일주 10일</button>
+        <button class="tab-button" onclick="openTab('hanoi')">하노이/사파 5일</button>
+    </div>
+
+    <div id="turkey" class="tab-content active">
+        <div class="promo-header">
+            <div>
+                <span class="tag">출발확정</span>
+                <span class="tag">공식인증전용</span>
+                <span class="tag golden">골든타임</span>
+            </div>
+            <h2 style="margin: 10px 0; font-size: 1.5rem;">튀르키예(터키) 일주 10일</h2>
+            <div class="hashtags">
+                #이스탄불 시내호텔 1박 #튀르키예 국내선 2회 #루프탑&해안절벽 레스토랑 #월드체인호텔 3박 #삼순&아마시아
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>💎 공식인증 혜택 및 공지</h3>
+                    <ul>
+                        <li><strong>혜택:</strong> 본 상품 대비 <strong>20~40만원 할인</strong></li>
+                        <li><strong>출발일:</strong> 2026/08/01 ~ 2026/08/31</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h3>🤝 영업1팀 혜택</h3>
+                    <ul>
+                        <li><strong>예약 기간:</strong> 7월 1일 ~ 17일</li>
+                        <li><strong>출발일:</strong> 7월 1일 ~ 8월 31일</li>
+                        <li><strong>혜택:</strong> <strong>오버컴 2%</strong>(대리점 요청 시)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="extract-date">추출일: 7월 1일</div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>출발일</th>
+                        <th>상품코드</th>
+                        <th>항공</th>
+                        <th>상품요금</th>
+                        <th>유류할증료</th>
+                        <th>총상품가격</th>
+                        <th>예약현황(모객/좌석)</th>
+                    </tr>
+                </thead>
+                <tbody id="turkeyBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="hanoi" class="tab-content">
+        <div class="promo-header">
+            <div>
+                <span class="tag">공식인증전용</span>
+            </div>
+            <h2 style="margin: 10px 0; font-size: 1.5rem;">하노이/사파 5일</h2>
+            <div class="hashtags">
+                #베스트셀러 #전일정5성UP #판시판탐험 #깟깟마을 #힐링충전 #소수민족마을산책&카페 #하노이스트릿카
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>💎 공식인증 혜택 및 공지</h3>
+                    <ul>
+                        <li><strong>혜택:</strong> 본 상품 커미션 <strong>5% → 7%</strong></li>
+                        <li><strong>출발일:</strong> 2026/08/01 ~ 2026/08/31</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h3>🤝 영업1팀 혜택</h3>
+                    <ul>
+                        <li><strong>예약 기간:</strong> 7월 1일 ~ 17일</li>
+                        <li><strong>출발일:</strong> 8월 1일 ~ 8월 31일</li>
+                        <li><strong>혜택:</strong> 상품코드 AP205_Z 전 항공사 (WE / 7C / VJ / OZ / KE)<br><strong>1% 추가 오버컴</strong>(대리점 요청 시)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="extract-date">추출일: 7월 1일</div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>출발일</th>
+                        <th>상품코드</th>
+                        <th>항공</th>
+                        <th>상품요금</th>
+                        <th>유류할증료</th>
+                        <th>총상품가격</th>
+                        <th>예약현황(모객/좌석)</th>
+                    </tr>
+                </thead>
+                <tbody id="hanoiBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const turkeyData = [{"date": "2026/07/15", "code": "ETP131260715TKG", "price": 2149000.0, "surcharge": 650000.0, "total": 2799000.0, "flight": "TK0021", "seats": 10, "booked": 6}, {"date": "2026/07/17", "code": "ETP131260717TKG", "price": 2249000.0, "surcharge": 650000.0, "total": 2899000.0, "flight": "TK0021", "seats": 10, "booked": 8}, {"date": "2026/07/18", "code": "ETP131260718TKG", "price": 2249000.0, "surcharge": 650000.0, "total": 2899000.0, "flight": "TK0021", "seats": 10, "booked": 0}, {"date": "2026/08/19", "code": "ETP131260819TKG", "price": 2149000.0, "surcharge": 650000.0, "total": 2799000.0, "flight": "TK0021", "seats": 10, "booked": 4}, {"date": "2026/08/22", "code": "ETP131260822TKG", "price": 2149000.0, "surcharge": 650000.0, "total": 2799000.0, "flight": "TK0021", "seats": 10, "booked": 4}, {"date": "2026/08/29", "code": "ETP131260829TKG", "price": 2249000.0, "surcharge": 650000.0, "total": 2899000.0, "flight": "TK0021", "seats": 10, "booked": 10}];
+    const hanoiData = [{"date": "2026/08/01", "code": "AVP2052608017CZ", "price": 602400.0, "surcharge": 166600.0, "total": 769000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/01", "code": "AVP205260801KEZ", "price": 861400.0, "surcharge": 217600.0, "total": 1079000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/01", "code": "AVP205260801OZZ", "price": 755600.0, "surcharge": 233400.0, "total": 989000.0, "flight": "OZ0733", "seats": 12, "booked": 0}, {"date": "2026/08/01", "code": "AVP205260801VJZ", "price": 939000.0, "surcharge": 0.0, "total": 939000.0, "flight": "VJ0961", "seats": 1, "booked": 0}, {"date": "2026/08/01", "code": "AVP205260801VNZ", "price": 703900.0, "surcharge": 215100.0, "total": 919000.0, "flight": "VN0417", "seats": 1, "booked": 0}, {"date": "2026/08/02", "code": "AVP2052608027CZ", "price": 602400.0, "surcharge": 166600.0, "total": 769000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/02", "code": "AVP205260802KEZ", "price": 861400.0, "surcharge": 217600.0, "total": 1079000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/02", "code": "AVP205260802OZZ", "price": 745600.0, "surcharge": 233400.0, "total": 979000.0, "flight": "OZ0733", "seats": 8, "booked": 0}, {"date": "2026/08/02", "code": "AVP205260802VJZ", "price": 839000.0, "surcharge": 0.0, "total": 839000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/02", "code": "AVP205260802VNZ", "price": 703900.0, "surcharge": 215100.0, "total": 919000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/02", "code": "AVP205260802WEZ", "price": 454500.0, "surcharge": 184500.0, "total": 639000.0, "flight": "WE0271", "seats": 0, "booked": 0}, {"date": "2026/08/03", "code": "AVP2052608037CZ", "price": 602400.0, "surcharge": 166600.0, "total": 769000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/03", "code": "AVP205260803KEZ", "price": 841400.0, "surcharge": 217600.0, "total": 1059000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/03", "code": "AVP205260803OZZ", "price": 745600.0, "surcharge": 233400.0, "total": 979000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/03", "code": "AVP205260803VJZ", "price": 839000.0, "surcharge": 0.0, "total": 839000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/03", "code": "AVP205260803VNZ", "price": 703900.0, "surcharge": 215100.0, "total": 919000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/03", "code": "AVP205260803WEZ", "price": 734500.0, "surcharge": 184500.0, "total": 919000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/04", "code": "AVP2052608047CZ", "price": 602400.0, "surcharge": 166600.0, "total": 769000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/04", "code": "AVP205260804KEZ", "price": 821400.0, "surcharge": 217600.0, "total": 1039000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/04", "code": "AVP205260804OZZ", "price": 745600.0, "surcharge": 233400.0, "total": 979000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/04", "code": "AVP205260804VJZ", "price": 839000.0, "surcharge": 0.0, "total": 839000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/04", "code": "AVP205260804VNZ", "price": 703900.0, "surcharge": 215100.0, "total": 919000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/04", "code": "AVP205260804WEZ", "price": 734500.0, "surcharge": 184500.0, "total": 919000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/05", "code": "AVP2052608057CZ", "price": 632400.0, "surcharge": 166600.0, "total": 799000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/05", "code": "AVP205260805KEZ", "price": 841400.0, "surcharge": 217600.0, "total": 1059000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/05", "code": "AVP205260805OZZ", "price": 765600.0, "surcharge": 233400.0, "total": 999000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/05", "code": "AVP205260805VJZ", "price": 839000.0, "surcharge": 0.0, "total": 839000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/05", "code": "AVP205260805VNZ", "price": 733900.0, "surcharge": 215100.0, "total": 949000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/05", "code": "AVP205260805WEZ", "price": 774500.0, "surcharge": 184500.0, "total": 959000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/06", "code": "AVP2052608067CZ", "price": 632400.0, "surcharge": 166600.0, "total": 799000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/06", "code": "AVP205260806KEZ", "price": 841400.0, "surcharge": 217600.0, "total": 1059000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/06", "code": "AVP205260806OZZ", "price": 765600.0, "surcharge": 233400.0, "total": 999000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/06", "code": "AVP205260806VJZ", "price": 829000.0, "surcharge": 0.0, "total": 829000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/06", "code": "AVP205260806VNZ", "price": 733900.0, "surcharge": 215100.0, "total": 949000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/06", "code": "AVP205260806WEZ", "price": 514500.0, "surcharge": 184500.0, "total": 699000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/07", "code": "AVP2052608077CZ", "price": 472400.0, "surcharge": 166600.0, "total": 639000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/07", "code": "AVP205260807KEZ", "price": 841400.0, "surcharge": 217600.0, "total": 1059000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/07", "code": "AVP205260807OZZ", "price": 745600.0, "surcharge": 233400.0, "total": 979000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/07", "code": "AVP205260807VJZ", "price": 829000.0, "surcharge": 0.0, "total": 829000.0, "flight": "VJ0961", "seats": 6, "booked": 0}, {"date": "2026/08/07", "code": "AVP205260807VNZ", "price": 733900.0, "surcharge": 215100.0, "total": 949000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/07", "code": "AVP205260807WEZ", "price": 724500.0, "surcharge": 184500.0, "total": 909000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/08", "code": "AVP2052608087CZ", "price": 432400.0, "surcharge": 166600.0, "total": 599000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/08", "code": "AVP205260808KEZ", "price": 821400.0, "surcharge": 217600.0, "total": 1039000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/08", "code": "AVP205260808OZZ", "price": 745600.0, "surcharge": 233400.0, "total": 979000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/08", "code": "AVP205260808VJZ", "price": 819000.0, "surcharge": 0.0, "total": 819000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/08", "code": "AVP205260808VNZ", "price": 703900.0, "surcharge": 215100.0, "total": 919000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/08", "code": "AVP205260808WEZ", "price": 674500.0, "surcharge": 184500.0, "total": 859000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/09", "code": "AVP2052608097CZ", "price": 432400.0, "surcharge": 166600.0, "total": 599000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/09", "code": "AVP205260809KEZ", "price": 821400.0, "surcharge": 217600.0, "total": 1039000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/09", "code": "AVP205260809OZZ", "price": 745600.0, "surcharge": 233400.0, "total": 979000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/09", "code": "AVP205260809VJZ", "price": 829000.0, "surcharge": 0.0, "total": 829000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/09", "code": "AVP205260809VNZ", "price": 703900.0, "surcharge": 215100.0, "total": 919000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/09", "code": "AVP205260809WEZ", "price": 454500.0, "surcharge": 184500.0, "total": 639000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/10", "code": "AVP2052608107CZ", "price": 432400.0, "surcharge": 166600.0, "total": 599000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/10", "code": "AVP205260810KEZ", "price": 811400.0, "surcharge": 217600.0, "total": 1029000.0, "flight": "KE0447", "seats": 1, "booked": 0}, {"date": "2026/08/10", "code": "AVP205260810OZZ", "price": 745600.0, "surcharge": 233400.0, "total": 979000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/10", "code": "AVP205260810VJZ", "price": 829000.0, "surcharge": 0.0, "total": 829000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/10", "code": "AVP205260810VNZ", "price": 703900.0, "surcharge": 215100.0, "total": 919000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/10", "code": "AVP205260810WEZ", "price": 664500.0, "surcharge": 184500.0, "total": 849000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/11", "code": "AVP2052608117CZ", "price": 432400.0, "surcharge": 166600.0, "total": 599000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/11", "code": "AVP205260811KEZ", "price": 781400.0, "surcharge": 217600.0, "total": 999000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/11", "code": "AVP205260811OZZ", "price": 745600.0, "surcharge": 233400.0, "total": 979000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/11", "code": "AVP205260811VJZ", "price": 829000.0, "surcharge": 0.0, "total": 829000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/11", "code": "AVP205260811VNZ", "price": 703900.0, "surcharge": 215100.0, "total": 919000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/11", "code": "AVP205260811WEZ", "price": 674500.0, "surcharge": 184500.0, "total": 859000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/12", "code": "AVP2052608127CZ", "price": 472400.0, "surcharge": 166600.0, "total": 639000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/12", "code": "AVP205260812KEZ", "price": 871400.0, "surcharge": 217600.0, "total": 1089000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/12", "code": "AVP205260812OZZ", "price": 765600.0, "surcharge": 233400.0, "total": 999000.0, "flight": "OZ0733", "seats": 12, "booked": 0}, {"date": "2026/08/12", "code": "AVP205260812VJZ", "price": 899000.0, "surcharge": 0.0, "total": 899000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/12", "code": "AVP205260812VNZ", "price": 853900.0, "surcharge": 215100.0, "total": 1069000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/12", "code": "AVP205260812WEZ", "price": 734500.0, "surcharge": 184500.0, "total": 919000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/13", "code": "AVP2052608137CZ", "price": 562400.0, "surcharge": 166600.0, "total": 729000.0, "flight": "7C2201", "seats": 2, "booked": 0}, {"date": "2026/08/13", "code": "AVP205260813KEZ", "price": 981400.0, "surcharge": 217600.0, "total": 1199000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/13", "code": "AVP205260813OZZ", "price": 845600.0, "surcharge": 233400.0, "total": 1079000.0, "flight": "OZ0733", "seats": 8, "booked": 0}, {"date": "2026/08/13", "code": "AVP205260813VJZ", "price": 999000.0, "surcharge": 0.0, "total": 999000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/13", "code": "AVP205260813VNZ", "price": 913900.0, "surcharge": 215100.0, "total": 1129000.0, "flight": "VN0417", "seats": 4, "booked": 0}, {"date": "2026/08/13", "code": "AVP205260813WEZ", "price": 814500.0, "surcharge": 184500.0, "total": 999000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/14", "code": "AVP2052608147CZ", "price": 612400.0, "surcharge": 166600.0, "total": 779000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/14", "code": "AVP205260814KEZ", "price": 841400.0, "surcharge": 217600.0, "total": 1059000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/14", "code": "AVP205260814OZZ", "price": 1015600.0, "surcharge": 233400.0, "total": 1249000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/14", "code": "AVP205260814VJZ", "price": 999000.0, "surcharge": 0.0, "total": 999000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/14", "code": "AVP205260814VNZ", "price": 913900.0, "surcharge": 215100.0, "total": 1129000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/14", "code": "AVP205260814WEZ", "price": 814500.0, "surcharge": 184500.0, "total": 999000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/15", "code": "AVP2052608157CZ", "price": 492400.0, "surcharge": 166600.0, "total": 659000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/15", "code": "AVP205260815KEZ", "price": 821400.0, "surcharge": 217600.0, "total": 1039000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/15", "code": "AVP205260815OZZ", "price": 735600.0, "surcharge": 233400.0, "total": 969000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/15", "code": "AVP205260815VJZ", "price": 899000.0, "surcharge": 0.0, "total": 899000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/15", "code": "AVP205260815VNZ", "price": 813900.0, "surcharge": 215100.0, "total": 1029000.0, "flight": "VN0417", "seats": 0, "booked": 0}, {"date": "2026/08/15", "code": "AVP205260815WEZ", "price": 654500.0, "surcharge": 184500.0, "total": 839000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/16", "code": "AVP2052608167CZ", "price": 602400.0, "surcharge": 166600.0, "total": 769000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/16", "code": "AVP205260816KEZ", "price": 651400.0, "surcharge": 217600.0, "total": 869000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/16", "code": "AVP205260816OZZ", "price": 615600.0, "surcharge": 233400.0, "total": 849000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/16", "code": "AVP205260816VJZ", "price": 799000.0, "surcharge": 0.0, "total": 799000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/16", "code": "AVP205260816VNZ", "price": 613900.0, "surcharge": 215100.0, "total": 829000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/16", "code": "AVP205260816WEZ", "price": 594500.0, "surcharge": 184500.0, "total": 779000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/17", "code": "AVP2052608177CZ", "price": 432400.0, "surcharge": 166600.0, "total": 599000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/17", "code": "AVP205260817KEZ", "price": 661400.0, "surcharge": 217600.0, "total": 879000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/17", "code": "AVP205260817OZZ", "price": 545600.0, "surcharge": 233400.0, "total": 779000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/17", "code": "AVP205260817VJZ", "price": 719000.0, "surcharge": 0.0, "total": 719000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/17", "code": "AVP205260817VNZ", "price": 613900.0, "surcharge": 215100.0, "total": 829000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/17", "code": "AVP205260817WEZ", "price": 594500.0, "surcharge": 184500.0, "total": 779000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/18", "code": "AVP2052608187CZ", "price": 432400.0, "surcharge": 166600.0, "total": 599000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/18", "code": "AVP205260818KEZ", "price": 641400.0, "surcharge": 217600.0, "total": 859000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/18", "code": "AVP205260818OZZ", "price": 545600.0, "surcharge": 233400.0, "total": 779000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/18", "code": "AVP205260818VJZ", "price": 719000.0, "surcharge": 0.0, "total": 719000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/18", "code": "AVP205260818VNZ", "price": 613900.0, "surcharge": 215100.0, "total": 829000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/18", "code": "AVP205260818WEZ", "price": 434500.0, "surcharge": 184500.0, "total": 619000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/19", "code": "AVP2052608197CZ", "price": 472400.0, "surcharge": 166600.0, "total": 639000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/19", "code": "AVP205260819KEZ", "price": 671400.0, "surcharge": 217600.0, "total": 889000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/19", "code": "AVP205260819OZZ", "price": 595600.0, "surcharge": 233400.0, "total": 829000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/19", "code": "AVP205260819VJZ", "price": 729000.0, "surcharge": 0.0, "total": 729000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/19", "code": "AVP205260819VNZ", "price": 643900.0, "surcharge": 215100.0, "total": 859000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/19", "code": "AVP205260819WEZ", "price": 514500.0, "surcharge": 184500.0, "total": 699000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/20", "code": "AVP2052608207CZ", "price": 472400.0, "surcharge": 166600.0, "total": 639000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/20", "code": "AVP205260820KEZ", "price": 681400.0, "surcharge": 217600.0, "total": 899000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/20", "code": "AVP205260820OZZ", "price": 595600.0, "surcharge": 233400.0, "total": 829000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/20", "code": "AVP205260820VJZ", "price": 729000.0, "surcharge": 0.0, "total": 729000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/20", "code": "AVP205260820VNZ", "price": 643900.0, "surcharge": 215100.0, "total": 859000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/20", "code": "AVP205260820WEZ", "price": 514500.0, "surcharge": 184500.0, "total": 699000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/21", "code": "AVP2052608217CZ", "price": 472400.0, "surcharge": 166600.0, "total": 639000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/21", "code": "AVP205260821KEZ", "price": 681400.0, "surcharge": 217600.0, "total": 899000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/21", "code": "AVP205260821OZZ", "price": 565600.0, "surcharge": 233400.0, "total": 799000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/21", "code": "AVP205260821VJZ", "price": 729000.0, "surcharge": 0.0, "total": 729000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/21", "code": "AVP205260821VNZ", "price": 643900.0, "surcharge": 215100.0, "total": 859000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/21", "code": "AVP205260821WEZ", "price": 514500.0, "surcharge": 184500.0, "total": 699000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/22", "code": "AVP2052608227CZ", "price": 432400.0, "surcharge": 166600.0, "total": 599000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/22", "code": "AVP205260822KEZ", "price": 661400.0, "surcharge": 217600.0, "total": 879000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/22", "code": "AVP205260822OZZ", "price": 565600.0, "surcharge": 233400.0, "total": 799000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/22", "code": "AVP205260822VJZ", "price": 729000.0, "surcharge": 0.0, "total": 729000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/22", "code": "AVP205260822VNZ", "price": 613900.0, "surcharge": 215100.0, "total": 829000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/22", "code": "AVP205260822WEZ", "price": 464500.0, "surcharge": 184500.0, "total": 649000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/23", "code": "AVP2052608237CZ", "price": 432400.0, "surcharge": 166600.0, "total": 599000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/23", "code": "AVP205260823KEZ", "price": 571400.0, "surcharge": 217600.0, "total": 789000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/23", "code": "AVP205260823OZZ", "price": 515600.0, "surcharge": 233400.0, "total": 749000.0, "flight": "OZ0733", "seats": 10, "booked": 0}, {"date": "2026/08/23", "code": "AVP205260823VJZ", "price": 739000.0, "surcharge": 0.0, "total": 739000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/23", "code": "AVP205260823VNZ", "price": 513900.0, "surcharge": 215100.0, "total": 729000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/23", "code": "AVP205260823WEZ", "price": 454500.0, "surcharge": 184500.0, "total": 639000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/24", "code": "AVP2052608247CZ", "price": 432400.0, "surcharge": 166600.0, "total": 599000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/24", "code": "AVP205260824KEZ", "price": 621400.0, "surcharge": 217600.0, "total": 839000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/24", "code": "AVP205260824OZZ", "price": 515600.0, "surcharge": 233400.0, "total": 749000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/24", "code": "AVP205260824VJZ", "price": 719000.0, "surcharge": 0.0, "total": 719000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/24", "code": "AVP205260824VNZ", "price": 513900.0, "surcharge": 215100.0, "total": 729000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/24", "code": "AVP205260824WEZ", "price": 624500.0, "surcharge": 184500.0, "total": 809000.0, "flight": "WE0271", "seats": 0, "booked": 0}, {"date": "2026/08/25", "code": "AVP2052608257CZ", "price": 432400.0, "surcharge": 166600.0, "total": 599000.0, "flight": "7C2201", "seats": 4, "booked": 0}, {"date": "2026/08/25", "code": "AVP205260825KEZ", "price": 601400.0, "surcharge": 217600.0, "total": 819000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/25", "code": "AVP205260825OZZ", "price": 515600.0, "surcharge": 233400.0, "total": 749000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/25", "code": "AVP205260825VJZ", "price": 719000.0, "surcharge": 0.0, "total": 719000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/25", "code": "AVP205260825VNZ", "price": 513900.0, "surcharge": 215100.0, "total": 729000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/25", "code": "AVP205260825WEZ", "price": 624500.0, "surcharge": 184500.0, "total": 809000.0, "flight": "WE0271", "seats": 0, "booked": 0}, {"date": "2026/08/26", "code": "AVP2052608267CZ", "price": 472400.0, "surcharge": 166600.0, "total": 639000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/26", "code": "AVP205260826KEZ", "price": 611400.0, "surcharge": 217600.0, "total": 829000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/26", "code": "AVP205260826OZZ", "price": 555600.0, "surcharge": 233400.0, "total": 789000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/26", "code": "AVP205260826VJZ", "price": 719000.0, "surcharge": 0.0, "total": 719000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/26", "code": "AVP205260826VNZ", "price": 533900.0, "surcharge": 215100.0, "total": 749000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/26", "code": "AVP205260826WEZ", "price": 664500.0, "surcharge": 184500.0, "total": 849000.0, "flight": "WE0271", "seats": 0, "booked": 0}, {"date": "2026/08/27", "code": "AVP2052608277CZ", "price": 472400.0, "surcharge": 166600.0, "total": 639000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/27", "code": "AVP205260827KEZ", "price": 611400.0, "surcharge": 217600.0, "total": 829000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/27", "code": "AVP205260827OZZ", "price": 555600.0, "surcharge": 233400.0, "total": 789000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/27", "code": "AVP205260827VJZ", "price": 719000.0, "surcharge": 0.0, "total": 719000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/27", "code": "AVP205260827VNZ", "price": 533900.0, "surcharge": 215100.0, "total": 749000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/27", "code": "AVP205260827WEZ", "price": 514500.0, "surcharge": 184500.0, "total": 699000.0, "flight": "WE0271", "seats": 0, "booked": 0}, {"date": "2026/08/28", "code": "AVP2052608287CZ", "price": 582400.0, "surcharge": 166600.0, "total": 749000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/28", "code": "AVP205260828KEZ", "price": 731400.0, "surcharge": 217600.0, "total": 949000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/28", "code": "AVP205260828OZZ", "price": 535600.0, "surcharge": 233400.0, "total": 769000.0, "flight": "OZ0733", "seats": 12, "booked": 0}, {"date": "2026/08/28", "code": "AVP205260828VJZ", "price": 669000.0, "surcharge": 0.0, "total": 669000.0, "flight": "VJ0961", "seats": 6, "booked": 0}, {"date": "2026/08/28", "code": "AVP205260828VNZ", "price": 533900.0, "surcharge": 215100.0, "total": 749000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/28", "code": "AVP205260828WEZ", "price": 614500.0, "surcharge": 184500.0, "total": 799000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/29", "code": "AVP2052608297CZ", "price": 542400.0, "surcharge": 166600.0, "total": 709000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/29", "code": "AVP205260829KEZ", "price": 711400.0, "surcharge": 217600.0, "total": 929000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/29", "code": "AVP205260829OZZ", "price": 675600.0, "surcharge": 233400.0, "total": 909000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/29", "code": "AVP205260829VJZ", "price": 809000.0, "surcharge": 0.0, "total": 809000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/29", "code": "AVP205260829VNZ", "price": 513900.0, "surcharge": 215100.0, "total": 729000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/29", "code": "AVP205260829WEZ", "price": 564500.0, "surcharge": 184500.0, "total": 749000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/30", "code": "AVP2052608307CZ", "price": 502400.0, "surcharge": 166600.0, "total": 669000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/30", "code": "AVP205260830KEZ", "price": 711400.0, "surcharge": 217600.0, "total": 929000.0, "flight": "KE0447", "seats": 16, "booked": 0}, {"date": "2026/08/30", "code": "AVP205260830OZZ", "price": 655600.0, "surcharge": 233400.0, "total": 889000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/30", "code": "AVP205260830VJZ", "price": 809000.0, "surcharge": 0.0, "total": 809000.0, "flight": "VJ0961", "seats": 8, "booked": 0}, {"date": "2026/08/30", "code": "AVP205260830VNZ", "price": 513900.0, "surcharge": 215100.0, "total": 729000.0, "flight": "VN0417", "seats": 16, "booked": 0}, {"date": "2026/08/30", "code": "AVP205260830WEZ", "price": 554500.0, "surcharge": 184500.0, "total": 739000.0, "flight": "WE0271", "seats": 20, "booked": 0}, {"date": "2026/08/31", "code": "AVP2052608317CZ", "price": 502400.0, "surcharge": 166600.0, "total": 669000.0, "flight": "7C2201", "seats": 16, "booked": 0}, {"date": "2026/08/31", "code": "AVP205260831KEZ", "price": 711400.0, "surcharge": 217600.0, "total": 929000.0, "flight": "KE0447", "seats": 8, "booked": 0}, {"date": "2026/08/31", "code": "AVP205260831OZZ", "price": 675600.0, "surcharge": 233400.0, "total": 909000.0, "flight": "OZ0733", "seats": 16, "booked": 0}, {"date": "2026/08/31", "code": "AVP205260831VJZ", "price": 809000.0, "surcharge": 0.0, "total": 809000.0, "flight": "VJ0961", "seats": 6, "booked": 0}, {"date": "2026/08/31", "code": "AVP205260831VNZ", "price": 503900.0, "surcharge": 215100.0, "total": 719000.0, "flight": "VN0417", "seats": 16, "booked": 1}, {"date": "2026/08/31", "code": "AVP205260831WEZ", "price": 684500.0, "surcharge": 184500.0, "total": 869000.0, "flight": "WE0271", "seats": 20, "booked": 0}];
+
+    function formatCurrency(num) {
+        return num.toLocaleString('ko-KR') + '원';
+    }
+
+    function renderTable(data, tbodyId) {
+        const tbody = document.getElementById(tbodyId);
+        tbody.innerHTML = ''; 
+        
+        data.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td data-label="출발일"><strong>${item.date}</strong></td>
+                <td data-label="상품코드"><span style="color:#555; font-size:0.9em;">${item.code}</span></td>
+                <td data-label="항공"><span class="airline-code">${item.flight}</span></td>
+                <td data-label="상품요금" class="price" style="color:#666;">${formatCurrency(item.price)}</td>
+                <td data-label="유류할증료" class="price" style="color:#666;">${formatCurrency(item.surcharge)}</td>
+                <td data-label="총상품가격" class="price" style="color:var(--secondary-color); font-size:1.05em;">${formatCurrency(item.total)}</td>
+                <td data-label="예약현황(모객/좌석)">
+                    <div class="seats-info">
+                        <span style="color:${item.booked > 0 ? 'var(--primary-color)' : '#999'}">
+                            ${item.booked}명
+                        </span>
+                        <span style="color:#ccc;">/</span>
+                        <span style="color:#666;">${item.seats}석</span>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function openTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.remove('active');
+        });
+        
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        document.getElementById(tabName).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    renderTable(turkeyData, 'turkeyBody');
+    renderTable(hanoiData, 'hanoiBody');
+
+</script>
+
+<script>
+    // 탭 전환 함수
+    function openTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        document.querySelector(`button[onclick="openTab('${tabName}')"]`).classList.add('active');
+    }
+
+    // URL 파라미터 확인 후 탭 자동 랜딩
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+        if (tab === 'hanoi') {
+            openTab('hanoi');
+        } else {
+            openTab('turkey'); // 기본값
+        }
+    };
+</script>
+
+</body>
+</html>
